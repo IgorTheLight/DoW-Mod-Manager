@@ -41,6 +41,7 @@ namespace DoW_DE_Nod_Manager
             this.advancedStartOptionsLabel = new System.Windows.Forms.Label();
             this.devCheckBox = new System.Windows.Forms.CheckBox();
             this.nomoviesCheckBox = new System.Windows.Forms.CheckBox();
+            this.loadUNI_EXTDLLCheckBox = new System.Windows.Forms.CheckBox();
             this.mergeButton = new System.Windows.Forms.Button();
             this.startVanillaButton = new System.Windows.Forms.Button();
             this.panel1 = new System.Windows.Forms.Panel();
@@ -226,6 +227,18 @@ namespace DoW_DE_Nod_Manager
             this.nomoviesCheckBox.Text = "-nomovies: No Intro movies";
             this.nomoviesCheckBox.UseVisualStyleBackColor = true;
             // 
+            // loadUNI_EXTDLLCheckBox
+            // 
+            this.loadUNI_EXTDLLCheckBox.AutoSize = true;
+            this.loadUNI_EXTDLLCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(200)))), ((int)(((byte)(200)))));
+            this.loadUNI_EXTDLLCheckBox.Location = new System.Drawing.Point(5, 52);
+            this.loadUNI_EXTDLLCheckBox.Margin = new System.Windows.Forms.Padding(5, 0, 0, 0);
+            this.loadUNI_EXTDLLCheckBox.Name = "loadUNI_EXTDLLCheckBox";
+            this.loadUNI_EXTDLLCheckBox.Size = new System.Drawing.Size(307, 17);
+            this.loadUNI_EXTDLLCheckBox.TabIndex = 12;
+            this.loadUNI_EXTDLLCheckBox.Text = "UNI EXT DLL: Load library to improve Unification Campaign";
+            this.loadUNI_EXTDLLCheckBox.UseVisualStyleBackColor = true;
+            // 
             // mergeButton
             // 
             this.mergeButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
@@ -398,6 +411,7 @@ namespace DoW_DE_Nod_Manager
             this.flowLayoutPanel1.Controls.Add(this.advancedStartOptionsLabel);
             this.flowLayoutPanel1.Controls.Add(this.devCheckBox);
             this.flowLayoutPanel1.Controls.Add(this.nomoviesCheckBox);
+            this.flowLayoutPanel1.Controls.Add(this.loadUNI_EXTDLLCheckBox);
             this.flowLayoutPanel1.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
             this.flowLayoutPanel1.Location = new System.Drawing.Point(12, 53);
             this.flowLayoutPanel1.Margin = new System.Windows.Forms.Padding(0);
@@ -696,6 +710,7 @@ namespace DoW_DE_Nod_Manager
         private System.Windows.Forms.Label advancedStartOptionsLabel;
         private System.Windows.Forms.CheckBox devCheckBox;
         private System.Windows.Forms.CheckBox nomoviesCheckBox;
+        private System.Windows.Forms.CheckBox loadUNI_EXTDLLCheckBox;
         private System.Windows.Forms.Button mergeButton;
         private System.Windows.Forms.ListBox installedModsListBox;
         private System.Windows.Forms.Button startVanillaButton;

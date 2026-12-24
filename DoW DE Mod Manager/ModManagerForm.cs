@@ -64,6 +64,7 @@ namespace DoW_DE_Nod_Manager
         public const string DGVOODOO2_UPDATE_CHECK = "dgVoodoo2UpdateCheck";
         public const string SOULSTORM_DIR = "SoulstormDir";
         public const string FULLSCREEEN = "Fullscreen";
+        public const string UNI_EXTDLL = "LoadUNI_EXTDLL";
 
         // A boolean array that maps Index-wise to the filepaths indices. Index 0 checks if required mod at index 0 in the FilePaths is installed or not.
         bool[] isInstalled;
@@ -85,6 +86,10 @@ namespace DoW_DE_Nod_Manager
         bool isDXVKInstalled;
         bool isCameraInstalled;
         bool isdgvoodoo2Installed;
+        bool isUNI_EXTDLLAvailable;
+        string uniExtDllUnavailableReason = "";
+        bool isUNI_EXTDLLTooltipShown;
+        readonly ToolTip disabledLoadUNI_EXTDLLCheckBoxTooltip = new ToolTip();
 
         // Don't make Settings readonly or it couldn't be changed from outside the class!
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0044:Add readonly modifier", Justification = "<Pending>")]
@@ -105,7 +110,8 @@ namespace DoW_DE_Nod_Manager
             [DXVK_UPDATE_CHECK] = "1",
             [DGVOODOO2_UPDATE_CHECK] = "1",
             [SOULSTORM_DIR] = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Dawn of War Soulstorm",
-            [FULLSCREEEN] = "0"
+            [FULLSCREEEN] = "0",
+            [UNI_EXTDLL] = "0"
         };
 
         /// <summary>
@@ -175,6 +181,7 @@ namespace DoW_DE_Nod_Manager
             noFogCheckbox.Checked = settings[NO_FOG] == "1";
             SteamRadioButton.Checked = settings[IS_GOG_VERSION] == "0";
             GOGRadioButton.Checked = settings[IS_GOG_VERSION] == "1";
+            loadUNI_EXTDLLCheckBox.Checked = settings[UNI_EXTDLL] == "1";
 
             CurrentGameEXE = GetCurrentGameEXE();
 
@@ -198,6 +205,12 @@ namespace DoW_DE_Nod_Manager
             noFogCheckbox.CheckedChanged += new EventHandler(NoFogCheckboxCheckedChanged);
             noprecachemodelsCheckBox.CheckedChanged += new EventHandler(NoprecachemodelsCheckBox_CheckedChanged);
             fullscreenCheckBox.CheckedChanged += new EventHandler(FullscreenCheckBox_CheckedChanged);
+            loadUNI_EXTDLLCheckBox.CheckedChanged += new EventHandler(LoadUNI_EXTDLLCheckBox_CheckedChanged);
+            flowLayoutPanel1.MouseMove += new MouseEventHandler(LoadUNI_EXTDLLCheckBoxArea_MouseMove);
+
+            // Keep the UNI_EXT.DLL option disabled while the DLL is missing or
+            // while this Mod Manager itself is not running as a 64-bit process.
+            UpdateUNI_EXTDLLAvailability();
 
             // Check for an update
             if (settings[AUTOUPDATE] == "1")
@@ -406,6 +419,7 @@ namespace DoW_DE_Nod_Manager
                         case FULLSCREEEN:
                         case DXVK_UPDATE_CHECK:
                         case DGVOODOO2_UPDATE_CHECK:
+                        case UNI_EXTDLL:
                             if (Convert.ToInt32(value) > 0)
                                 settings[setting] = value;
                             else
@@ -418,6 +432,109 @@ namespace DoW_DE_Nod_Manager
                             break;
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Enables or disables the "UNI EXT DLL" checkbox depending on whether
+        /// UNI_EXT.DLL exists and whether this process can actually inject it.
+        /// </summary>
+        void UpdateUNI_EXTDLLAvailability()
+        {
+            if (IsDisposed)
+                return;
+
+            string dllPath = Path.Combine(CurrentDir, UNI_EXTDLLLoader.DLL_FILE_NAME);
+            isUNI_EXTDLLAvailable = UNI_EXTDLLLoader.IsAvailable(dllPath, out uniExtDllUnavailableReason);
+
+            loadUNI_EXTDLLCheckBox.Enabled = isUNI_EXTDLLAvailable;
+
+            if (isUNI_EXTDLLAvailable)
+            {
+                if (IsHandleCreated)
+                    disabledLoadUNI_EXTDLLCheckBoxTooltip.Hide(loadUNI_EXTDLLCheckBox);
+
+                isUNI_EXTDLLTooltipShown = false;
+            }
+            else
+            {
+                settings[UNI_EXTDLL] = "0";
+
+                if (loadUNI_EXTDLLCheckBox.Checked)
+                    loadUNI_EXTDLLCheckBox.Checked = false;
+            }
+        }
+
+        /// <summary>
+        /// Shows the reason why UNI_EXT.DLL is unavailable when the user hovers
+        /// over the disabled checkbox. A disabled WinForms control does not
+        /// receive mouse messages, so the parent FlowLayoutPanel is used.
+        /// </summary>
+        void LoadUNI_EXTDLLCheckBoxArea_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (isUNI_EXTDLLAvailable)
+                return;
+
+            Control hoveredControl = flowLayoutPanel1.GetChildAtPoint(e.Location);
+
+            if (hoveredControl == loadUNI_EXTDLLCheckBox)
+            {
+                if (!isUNI_EXTDLLTooltipShown)
+                {
+                    disabledLoadUNI_EXTDLLCheckBoxTooltip.Show(
+                        uniExtDllUnavailableReason,
+                        loadUNI_EXTDLLCheckBox,
+                        loadUNI_EXTDLLCheckBox.Width / 2,
+                        loadUNI_EXTDLLCheckBox.Height / 2);
+                    isUNI_EXTDLLTooltipShown = true;
+                }
+            }
+            else
+            {
+                disabledLoadUNI_EXTDLLCheckBoxTooltip.Hide(loadUNI_EXTDLLCheckBox);
+                isUNI_EXTDLLTooltipShown = false;
+            }
+        }
+
+        /// <summary>
+        /// Saves the UNI_EXT.DLL injection option in the INI file.
+        /// </summary>
+        void LoadUNI_EXTDLLCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            if (loadUNI_EXTDLLCheckBox.Checked && !isUNI_EXTDLLAvailable)
+            {
+                loadUNI_EXTDLLCheckBox.Checked = false;
+                return;
+            }
+
+            settings[UNI_EXTDLL] = loadUNI_EXTDLLCheckBox.Checked ? "1" : "0";
+        }
+
+        /// <summary>
+        /// Reports an injection failure on the UI thread without terminating
+        /// the game (the way the old experimental build did).
+        /// </summary>
+        void ShowUNI_EXTDLLInjectionError(string error)
+        {
+            if (IsDisposed)
+                return;
+
+            try
+            {
+                BeginInvoke(new System.Action(() =>
+                {
+                    if (!IsDisposed)
+                    {
+                        ThemedMessageBox.Show(
+                            "UNI_EXT.DLL could not be loaded into the game." +
+                            Environment.NewLine + Environment.NewLine + error,
+                            "UNI_EXT.DLL");
+                    }
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+                // The form is closing.
             }
         }
 
@@ -676,6 +793,7 @@ namespace DoW_DE_Nod_Manager
                 sw.WriteLine($"{DXVK_UPDATE_CHECK}={settings[DXVK_UPDATE_CHECK]}");
                 sw.WriteLine($"{DGVOODOO2_UPDATE_CHECK}={settings[DGVOODOO2_UPDATE_CHECK]}");
                 sw.WriteLine($"{SOULSTORM_DIR}={settings[SOULSTORM_DIR]}");
+                sw.WriteLine($"{UNI_EXTDLL}={settings[UNI_EXTDLL]}");
                 sw.Write($"{FULLSCREEEN}={settings[FULLSCREEEN]}");
             }
 
@@ -731,6 +849,23 @@ namespace DoW_DE_Nod_Manager
         void FileSystemWatcherOnChanged(object source, FileSystemEventArgs e)
         {
             SetUpAllNecessaryMods();
+
+            // If UNI_EXT.DLL was added or removed while the manager is running,
+            // enable or disable its checkbox accordingly.
+            if (string.Equals(e.Name, UNI_EXTDLLLoader.DLL_FILE_NAME, StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    if (InvokeRequired)
+                        BeginInvoke(new System.Action(UpdateUNI_EXTDLLAvailability));
+                    else
+                        UpdateUNI_EXTDLLAvailability();
+                }
+                catch (InvalidOperationException)
+                {
+                    // The form is closing.
+                }
+            }
 
             // Invoke Mod Merger refresh should it exist.
             modMerger?.refreshAllModEntries();
@@ -994,6 +1129,69 @@ namespace DoW_DE_Nod_Manager
             proc.Start();
 
             dowProcessName = proc.ProcessName;
+
+            // Inject UNI_EXT.DLL after the game process exists. This mirrors
+            // the working "with DLL injector" build: wait about a second,
+            // then use CreateRemoteThread + LoadLibraryW. Retry a few times
+            // in case the process is still being initialized.
+            if (settings[UNI_EXTDLL] == "1")
+            {
+                int gameProcessId = proc.Id;
+                string dllPath = Path.Combine(CurrentDir, UNI_EXTDLLLoader.DLL_FILE_NAME);
+                string procName = dowProcessName;
+
+                // Threads could work even if application would be closed
+                new Thread(() =>
+                {
+                    const int maxTries = 10;
+                    int triesCount = 0;
+                    string lastError = null;
+
+                    while (triesCount < maxTries)
+                    {
+                        Thread.Sleep(1000);
+
+                        try
+                        {
+                            using (Process gameProcess = Process.GetProcessById(gameProcessId))
+                            {
+                                if (gameProcess.HasExited)
+                                {
+                                    lastError = "The game process exited before UNI_EXT.DLL could be loaded.";
+                                    break;
+                                }
+
+                                if (UNI_EXTDLLLoader.TryInject(gameProcess, dllPath, out lastError))
+                                    return;
+                            }
+                        }
+                        catch (ArgumentException)
+                        {
+                            lastError = "The game process is no longer running.";
+                            break;
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            lastError = "The game process is no longer accessible.";
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            lastError = ex.Message;
+                        }
+
+                        triesCount++;
+                    }
+
+                    if (string.IsNullOrEmpty(lastError))
+                        lastError = "Unknown injection error.";
+
+                    UNI_EXTDLLLoader.AppendLog(
+                        $"Failed to inject \"{dllPath}\" into {procName} (PID {gameProcessId}): {lastError}");
+                    ShowUNI_EXTDLLInjectionError(lastError);
+                }
+                ).Start();
+            }
 
             // Create new thread to change the process CPU affinity after the game has started.
             if (settings[DOW_OPTIMIZATIONS] == "1")
@@ -1303,6 +1501,10 @@ namespace DoW_DE_Nod_Manager
                     break;
                 case FULLSCREEEN:
                     settings[FULLSCREEEN] = newValue;
+                    break;
+                case UNI_EXTDLL:
+                    settings[UNI_EXTDLL] = newValue;
+                    loadUNI_EXTDLLCheckBox.Checked = Convert.ToBoolean(newValue);
                     break;
             }
         }

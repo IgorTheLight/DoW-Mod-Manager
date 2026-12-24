@@ -1,12 +1,12 @@
 ![image](https://media.moddb.com/cache/images/downloads/1/296/295652/thumb_620x2000/Screenshot_2025-08-23_123134.png)
 
-# DoW DE Mod Manager v1.1.4.0
+# DoW DE Mod Manager v1.2.0.0
 
 This application allows for an easy launch of mods and management of large collections of mods for Warhammer 40K Dawn of War series.
 
 ## INSTALLATION:
 
-- In order to install the Mod Manager drop the "DoW DE Mod Manager v1.1.4.0.exe" into your primary game directory
+- In order to install the Mod Manager drop the "DoW DE Mod Manager v1.2.0.0.exe" into your primary game directory
 
   DO NOT put executable file into a subfolder or it won't work!
 
@@ -53,7 +53,19 @@ The difference with DXVK is that dgVoodoo2 is not translating DirectX calls to V
 
   - **-noprecachemodels** : This option improves performance but team colors will not be visable on models anymore (because they couldn't be precached)
 
-  - **Disable Fog** : DOesn't work in DE because I don't know what values to change in memory ;-) It may be enabled someday...
+  - **Disable Fog** : Doesn't work in DE because I don't know what values to change in memory ;-) It may be enabled someday...
+
+  - **UNI EXT DLL** : - Enables support for Unification mod Campaign. Probably don't use it if you are planning to play vanilla Multiplayer!
+
+## UNI_EXT.DLL (optional):
+
+The Definitive Edition port of **UNI_EXT.DLL** raises campaign limits that are hardcoded in `W40k.exe` (defeated races and honor guard) and can place commander models on the Soulstorm metamap.
+
+1. Put `UNI_EXT.dll` (and optionally `UNI_EXT.ini`) next to `W40k.exe`, in the same folder as the Mod Manager.
+2. Tick **UNI EXT DLL: Load library to improve Unification Campaign** under Advanced Start Options.
+3. Start the game normally. The Mod Manager waits about a second after launch, then injects the DLL with `CreateRemoteThread` + `LoadLibraryW`.
+
+The checkbox is disabled when `UNI_EXT.DLL` is missing or when the Mod Manager is not running as a 64-bit process. The DLL is 64-bit; the old 32-bit Soulstorm version cannot be used with Definitive Edition. Injection failures are shown in a message box and written to `UNI_EXT_inject.log` next to the Mod Manager; the game is not terminated.
 
 ## MOD MERGER: (WARNING: This is an experimental feature that requires some user responsibility - use with caution.)
 

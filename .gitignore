@@ -82,6 +82,21 @@ ipch/
 *.cachefile
 *.VC.db
 
+# Visual C++ linker/build artifacts (MSVC)
+*.iobj
+*.ipdb
+*.lib
+*.exp
+*.tlog
+*.lastbuildstate
+*.recipe
+*.idb
+
+# UNI_EXT_DE MSVC++ output (bin/obj are also covered above)
+/DoW DE Mod Manager/UNI_EXT_DE/bin/
+/DoW DE Mod Manager/UNI_EXT_DE/obj/
+/DoW DE Mod Manager/UNI_EXT_DE/UNI_EXT_DE/
+
 # Visual Studio profiler
 *.psess
 *.vsp
